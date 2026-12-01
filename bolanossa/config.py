@@ -3,6 +3,12 @@
 Values default to the historical behaviour (paths relative to the current
 working directory). They can be overridden via environment variables or
 a ``bolanossa.toml`` file in the working directory.
+
+Supported TOML keys (see ``config.example.toml``):
+- ``[database].file`` / ``BOLANOSSA_DATABASE_FILE``
+- ``[paths].templates|site_output|data_output|assets|fonts``
+- ``[sofascore].enabled`` / ``BOLANOSSA_SOFASCORE_ENABLED`` (bool)
+- ``[terra].enabled`` / ``BOLANOSSA_TERRA_ENABLED`` (bool)
 """
 from __future__ import annotations
 
@@ -27,6 +33,16 @@ if _CONFIG_PATH.exists() and tomllib is not None:
         _CONFIG = {}
 
 
+def _as_bool(value, default=False):
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return bool(value)
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _get(section: str, key: str, default):
     env_key = f"BOLANOSSA_{section.upper()}_{key.upper()}"
     if env_key in os.environ:
@@ -40,4 +56,6 @@ SITE_OUTPUT_DIR = str(_get("paths", "site_output", "./bolanossa_site"))
 DATA_OUTPUT_DIR = str(_get("paths", "data_output", "./dados"))
 ASSETS_DIR = str(_get("paths", "assets", "./assets"))
 FONTS_DIR = str(_get("paths", "fonts", "./fontes"))
+SOFASCORE_ENABLED = _as_bool(_get("sofascore", "enabled", True), True)
+TERRA_ENABLED = _as_bool(_get("terra", "enabled", True), True)
 SCHEMA_VERSION = "7.5.0"

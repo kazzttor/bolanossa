@@ -52,6 +52,20 @@ Variáveis de ambiente
    * - ``BOLANOSSA_PATHS_DATA_OUTPUT``
      - ``./dados``
      - Saída JSON
+   * - ``BOLANOSSA_SOFASCORE_ENABLED``
+     - ``true``
+     - Habilita fonte SofaScore
+   * - ``BOLANOSSA_TERRA_ENABLED``
+     - ``true``
+     - Habilita fallback Terra
+
+Dois usos de TOML
+-----------------
+
+- **Runtime**: ``bolanossa.toml`` configura caminhos e fontes. É lido a partir do
+  diretório de execução (ou ``BOLANOSSA_CONFIG``). Não commitar.
+- **Dados de campeonato**: ``*.campeonato.toml`` exporta/importa campeonato,
+  temporadas, fases, zonas e jogos. Veja :doc:`uso`.
 
 Arquivos sensíveis
 ------------------

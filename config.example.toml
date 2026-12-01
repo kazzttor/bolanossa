@@ -1,5 +1,6 @@
 # Exemplo de configuração do Bola Nossa
 # Copie para `bolanossa.toml` (ignorado pelo git) e ajuste conforme necessário.
+# O arquivo é lido do diretório de execução, ou do caminho em BOLANOSSA_CONFIG.
 
 [database]
 # Caminho do banco SQLite. Relativo ao diretório de execução.
@@ -14,9 +15,11 @@ assets = "./assets"
 fonts = "./fontes"
 
 [sofascore]
-# Opcional: habilite somente se as dependências do SofaScore estiverem instaladas.
+# Habilita SofaScore como fonte primária (se dependências estiverem instaladas).
+# Env: BOLANOSSA_SOFASCORE_ENABLED=true|false
 enabled = true
 
 [terra]
-# Fonte de fallback. Requer acesso à internet.
+# Habilita Terra como fonte de fallback.
+# Env: BOLANOSSA_TERRA_ENABLED=true|false
 enabled = true

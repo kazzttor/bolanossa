@@ -38,7 +38,21 @@ pip install -e ".[docs]"       # Sphinx/readthedocs
 python -m bolanossa --init-db
 python -m bolanossa --update-db
 
-# Sincronizar temporada
+# Adicionar campeonato/temporada
+python -m bolanossa --incluir --nomecurto MeuCamp --nome "Meu Campeonato" -t 2026 --genero masculino --tipo-campeonato clube
+
+# Inserção manual / lote
+python -m bolanossa --update -c MeuCamp -t 2026 --manual
+python -m bolanossa --batchupdate -c MeuCamp -t 2026                    # gera CSV
+python -m bolanossa --batchupdate -c MeuCamp -t 2026 --batchfile lote.csv
+
+# Importar/exportar configuração e dados
+python -m bolanossa --exportar-campeonato meu-camp.toml -c MeuCamp -t 2026 --incluir-jogos
+python -m bolanossa --importar-campeonato meu-camp.toml
+python -m bolanossa --exportar-jogos jogos.csv -c MeuCamp -t 2026
+python -m bolanossa --importar-jogos jogos.xlsx -c MeuCamp -t 2026
+
+# Sincronizar temporada (scraping)
 python -m bolanossa --update -c Brasileirão -t 2026
 
 # Recalcular IA sem re-scraping
@@ -64,9 +78,16 @@ Copie `config.example.toml` para `bolanossa.toml` (ignorado pelo git) ou use var
 | `BOLANOSSA_PATHS_TEMPLATES` | `./templates` | Templates Jinja2 |
 | `BOLANOSSA_PATHS_SITE_OUTPUT` | `./bolanossa_site` | Saída do site estático |
 | `BOLANOSSA_PATHS_DATA_OUTPUT` | `./dados` | Saída JSON |
+| `BOLANOSSA_SOFASCORE_ENABLED` | `true` | Habilita SofaScore |
+| `BOLANOSSA_TERRA_ENABLED` | `true` | Habilita fallback Terra |
 | `BOLANOSSA_CONFIG` | `bolanossa.toml` | Arquivo de config TOML |
 
 Veja também `config.example.toml`.
+
+### Dois usos de TOML
+
+- **`bolanossa.toml`**: configuração de runtime (paths, fontes). Não commitar.
+- **`*.campeonato.toml`**: pacote de dados de campeonato (campeonato/temporadas/fases/zonas/jogos) para importar/exportar.
 
 ## Estrutura
 

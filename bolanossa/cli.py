@@ -46,20 +46,21 @@ except ImportError:
     BeautifulSoup = None
 
 # --- CONFIGURAÇÕES GLOBAIS ---
-from .config import DB_FILE, SCHEMA_VERSION
+from .config import DB_FILE, SCHEMA_VERSION, SOFASCORE_ENABLED, TERRA_ENABLED
 
 
 # Verifica se o extrator SofaScore realmente pode ser usado.
 # O módulo functions/campeonatosofascore.py importa sofascore_wrapper + curl_cffi,
 # não o sofascore_api (que pode estar instalado sem permitir a extração).
 PYSOFASCORE_DISPONIVEL = False
-try:
-    from sofascore_wrapper.api import SofascoreAPI  # noqa: F401
-    from sofascore_wrapper.search import Search  # noqa: F401
-    import curl_cffi  # noqa: F401
-    PYSOFASCORE_DISPONIVEL = True
-except ImportError:
-    PYSOFASCORE_DISPONIVEL = False
+if SOFASCORE_ENABLED:
+    try:
+        from sofascore_wrapper.api import SofascoreAPI  # noqa: F401
+        from sofascore_wrapper.search import Search  # noqa: F401
+        import curl_cffi  # noqa: F401
+        PYSOFASCORE_DISPONIVEL = True
+    except ImportError:
+        PYSOFASCORE_DISPONIVEL = False
 
 def converter_data_iso(valor):
     """Converte DD/MM/YYYY para YYYY-MM-DD."""
@@ -628,38 +629,43 @@ def sincronizar_temporada(conex, cur, args, nomecurto_camp, ano_temporada, coduo
     usando_terra = False
     usando_sofascore = False
     fases_disponiveis = {}
-    
+
+    if not SOFASCORE_ENABLED:
+        print("  > SofaScore desabilitado pela configuração.")
     if PYSOFASCORE_DISPONIVEL and codsofascore:
         try:
             print(f"  > Tentando SofaScore (Torneio ID: {codsofascore})...")
             from .campeonatosofascore import CampeonatoSofascore
-            
+
             extrator = CampeonatoSofascore(codsofascore, str(ano_temporada))
             fases_disponiveis = extrator.get_fases_disponiveis()
             usando_sofascore = True
-            
+
         except ImportError:
             print("  > Erro: Módulo campeonatosofascore não encontrado.")
         except Exception as e:
             print(f"  > [FALHA SofaScore] Erro: {e}")
             extrator = None
-    
+
     # --- TENTATIVA 2: TERRA (Fallback) ---
     if not extrator and codterra_temp:
-        try:
-            print(f"  > Tentando TERRA (ID Temporada: {codterra_temp})...")
-            from . import campeonatoterra
-            extrator = campeonatoterra.CampeonatoTerra(codterra_temp, str(ano_temporada))
-            fases_disponiveis = extrator.get_fases_disponiveis()
-            usando_terra = True
-            
-        except ImportError:
-            print("  > Erro: Módulo campeonatoterra não instalado.")
-        except Exception as e:
-            print(f"  > [FALHA TERRA] Erro ao acessar Terra: {e}")
-            
+        if not TERRA_ENABLED:
+            print("  > Terra desabilitado pela configuração.")
+        else:
+            try:
+                print(f"  > Tentando TERRA (ID Temporada: {codterra_temp})...")
+                from . import campeonatoterra
+                extrator = campeonatoterra.CampeonatoTerra(codterra_temp, str(ano_temporada))
+                fases_disponiveis = extrator.get_fases_disponiveis()
+                usando_terra = True
+
+            except ImportError:
+                print("  > Erro: Módulo campeonatoterra não instalado.")
+            except Exception as e:
+                print(f"  > [FALHA TERRA] Erro ao acessar Terra: {e}")
+
     if not extrator:
-        print("  > Erro: Nenhum código (SofaScore ou Terra) configurado ou disponível para esta temporada.")
+        print("  > Erro: Nenhuma fonte habilitada/configurada retornou dados para esta temporada.")
         return
 
     # --- PROCESSAMENTO ---
@@ -2011,6 +2017,14 @@ def main():
     g_proc.add_argument("--full-update", help="Sincroniza TODAS as temporadas cadastradas (ignora 'arquivo=1').", action='store_true')
     g_proc.add_argument('--manual', action='store_true', help='Modo manual: inserir placares pendentes.')
     g_proc.add_argument('--batchupdate', action='store_true', help='Modo de edição em lote (CSV)')
+
+    # --- GRUPO 5b: Import/Export de Configuração e Dados ---
+    g_io = parser.add_argument_group('Importação/Exportação (TOML/CSV/Excel)')
+    g_io.add_argument('--exportar-campeonato', metavar='ARQUIVO', help='Exporta configuração do campeonato (-c obrigatório, -t opcional) para TOML.')
+    g_io.add_argument('--importar-campeonato', metavar='ARQUIVO', help='Importa campeonato/temporadas/fases/jogos de um TOML.')
+    g_io.add_argument('--incluir-jogos', action='store_true', help='[exportar-campeonato] Inclui jogos no TOML exportado.')
+    g_io.add_argument('--exportar-jogos', metavar='ARQUIVO', help='Exporta jogos da temporada (-c -t) para CSV.')
+    g_io.add_argument('--importar-jogos', metavar='ARQUIVO', help='Importa jogos de CSV/XLSX. Usa -c/-t como fallback quando o arquivo não traz campeonato/ano.')
     
     # --- Grupo 7: Publicação e Mídia (v5.6.1) ---
     g_pub = parser.add_argument_group("Grupo 7: Publicação e Mídia (v6.0)")
@@ -2183,6 +2197,33 @@ def main():
                 sys.exit(1)
             
             acao_modo_manual(conex, cur, args)
+
+        # --- Import/Export de configuração e dados ---
+        elif getattr(args, 'exportar_campeonato', None):
+            if not args.campeonato:
+                print("Erro: --exportar-campeonato requer -c.")
+                sys.exit(1)
+            from . import campeonato_config
+            arq = campeonato_config.exportar_campeonato_toml(args.campeonato, ano=args.temporada, arquivo=args.exportar_campeonato, incluir_jogos=getattr(args, 'incluir_jogos', False))
+            print(f"[OK] Campeonato exportado: {arq}")
+
+        elif getattr(args, 'importar_campeonato', None):
+            from . import campeonato_config
+            idcamp = campeonato_config.importar_campeonato_toml(args.importar_campeonato)
+            print(f"[OK] Campeonato importado/atualizado (id={idcamp}).")
+
+        elif getattr(args, 'exportar_jogos', None):
+            if not args.campeonato or not args.temporada:
+                print("Erro: --exportar-jogos requer -c e -t.")
+                sys.exit(1)
+            from . import campeonato_config
+            arq, n = campeonato_config.exportar_jogos_csv(args.campeonato, args.temporada, arquivo=args.exportar_jogos)
+            print(f"[OK] {n} jogos exportados: {arq}")
+
+        elif getattr(args, 'importar_jogos', None):
+            from . import campeonato_config
+            n = campeonato_config.importar_jogos_tabela(args.importar_jogos, nomecurto=args.campeonato, ano=args.temporada)
+            print(f"[OK] {n} linhas atualizadas a partir de {args.importar_jogos}.")
 
         # --- LÓGICA DO BATCH UPDATE ---
         elif args.batchupdate:
