@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bola Nossa - Índice</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #1c1e21; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        h1 { text-align: center; color: #1c1e21; margin-bottom: 40px; font-size: 2.5rem; }
+        
+        .grid-camps { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+            gap: 25px; 
+        }
+        
+        .card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+            transition: transform 0.2s;
+            border-left: 5px solid #ccc; /* Cor padrão (inativo) */
+        }
+        
+        .card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        /* Destaque para campeonatos com jogos ativos */
+        .card.destaque-ativo { border-left-color: #28a745; }
+
+        .card h2 { 
+            margin-top: 0; 
+            color: #444; 
+            font-size: 1.3rem; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 15px; 
+            margin-bottom: 15px;
+        }
+        
+        .anos-lista { 
+            list-style: none; 
+            padding: 0; 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+        }
+        
+        .btn-ano { 
+            display: inline-block; 
+            padding: 6px 14px; 
+            text-decoration: none; 
+            border-radius: 20px; 
+            font-size: 0.9rem; 
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        /* Estilo para temporadas passadas (Arquivo) */
+        .btn-arquivo { 
+            background: #f0f2f5; 
+            color: #65676b; 
+            border: 1px solid #ddd;
+        }
+        .btn-arquivo:hover { background: #e4e6eb; color: #050505; }
+        
+        /* Estilo para temporada atual (Em andamento) */
+        .btn-ativo { 
+            background: #28a745; 
+            color: white; 
+            box-shadow: 0 2px 5px rgba(40, 167, 69, 0.3);
+        }
+        .btn-ativo:hover { background: #218838; }
+
+        footer { text-align: center; margin-top: 60px; color: #b0b3b8; font-size: 0.85rem; border-top: 1px solid #e4e6eb; padding-top: 20px; }
+    </style>
+</head>
+<body>
+	<div class="container">
+        <h1>⚽ Bola Nossa</h1>
+		<div class="grid-camps">
+			{% for slug, info in campeonatos.items() %}
+			<div class="card {% if info.tem_ativo %}destaque-ativo{% endif %}">
+				
+				<h2>{{ info.nome_completo }}</h2>
+				
+				<ul class="anos-lista">
+					{% for temp in info.temporadas %}
+					<li>
+						<a href="{{ temp.link }}" class="btn-ano {{ temp.class }}">
+							{{ temp.label }}
+						</a>
+					</li>
+					{% endfor %}
+				</ul>
+			</div>
+			{% endfor %}
+		</div>
+        <footer>Gerado automaticamente em {{ data_geracao }}</footer>
+    </div>
+</body>
+</html>

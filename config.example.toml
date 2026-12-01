@@ -1,0 +1,22 @@
+# Exemplo de configuração do Bola Nossa
+# Copie para `bolanossa.toml` (ignorado pelo git) e ajuste conforme necessário.
+
+[database]
+# Caminho do banco SQLite. Relativo ao diretório de execução.
+file = "bolanossa.db"
+
+[paths]
+# Diretórios usados pelo publicador/exportador (relativos ao diretório de execução).
+templates = "./templates"
+site_output = "./bolanossa_site"
+data_output = "./dados"
+assets = "./assets"
+fonts = "./fontes"
+
+[sofascore]
+# Opcional: habilite somente se as dependências do SofaScore estiverem instaladas.
+enabled = true
+
+[terra]
+# Fonte de fallback. Requer acesso à internet.
+enabled = true

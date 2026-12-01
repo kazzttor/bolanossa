@@ -1,0 +1,10 @@
+# Configuração do Apache para pasta php_json
+DirectoryIndex index.php
+
+# Ativar CORS (se necessário)
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+</IfModule>
+
+# Desabilitar listagem de diretório
+Options -Indexes

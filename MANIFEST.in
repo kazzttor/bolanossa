@@ -1,0 +1,10 @@
+include README.md LICENSE AGENTS.md CLAUDE.md config.example.toml
+recursive-include bolanossa/templates *.html
+recursive-include docs *.rst *.md *.py Makefile
+recursive-include functions *.py *.js
+prune bkp
+prune dados
+prune bolanossa_site
+prune export
+prune __pycache__
+global-exclude *.py[cod] *.db *.db-* *.bak

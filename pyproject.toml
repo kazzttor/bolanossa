@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bolanossa"
+version = "7.5.0"
+description = "Scrape, enrich, and publish football championship data (Bola Nossa)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+  {name = "André Arruda", email = "kazzttor@gmail.com"},
+]
+keywords = ["football", "soccer", "scraper", "statistics", "monte-carlo", "sqlite"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Database",
+]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "scikit-learn>=1.3",
+  "requests>=2.31",
+  "beautifulsoup4>=4.12",
+  "jinja2>=3.1",
+  "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+sofascore = ["sofascore_wrapper", "curl_cffi"]
+media = ["gtts", "moviepy"]
+excel = ["openpyxl"]
+docs = ["sphinx>=7", "furo", "myst-parser"]
+dev = ["pytest", "ruff", "build", "twine"]
+
+[project.scripts]
+bolanossa = "bolanossa.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/kazzttor/bolanossa"
+Documentation = "https://bolanossa.readthedocs.io"
+Repository = "https://github.com/kazzttor/bolanossa"
+Issues = "https://github.com/kazzttor/bolanossa/issues"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["bolanossa*"]
+exclude = ["bkp*", "dados*", "bolanossa_site*", "php*", "php_json*", "templates*", "export*", "functions*"]
+
+[tool.setuptools.package-data]
+bolanossa = ["templates/*.html", "web_app.js"]

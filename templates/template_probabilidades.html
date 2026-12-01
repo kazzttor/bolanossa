@@ -1,0 +1,33 @@
+{% extends "template_base.html" %}
+
+{% block title %}Probabilidades - {{ fase.nome }}{% endblock %}
+
+{% block content %}
+<div class="nav-topo">
+    <a href="index.html">← Voltar ao Campeonato</a>
+</div>
+
+<header class="header-probs">
+    <h2>Probabilidades: {{ fase.nome }}</h2>
+    <p>Baseado em Inteligência Artificial + Monte Carlo</p>
+</header>
+
+<div class="grid-probs">
+    {% for nome_faixa, times in fase.probabilidades.items() %}
+    <div class="card-prob">
+        <h3 class="titulo-faixa">{{ nome_faixa }}</h3>
+        <ul class="lista-prob">
+            {% for time in times %}
+            <li>
+                <span class="time-nome">{{ time.apelido }}</span>
+                <div class="barra-progresso">
+                    <div class="preenchimento" style="width: {{ time.probabilidade * 100 }}%;"></div>
+                </div>
+                <span class="valor">{{ "%.1f"|format(time.probabilidade * 100) }}%</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

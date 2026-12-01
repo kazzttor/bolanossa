@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ camp.nome }} {{ camp.ano }} - Bola Nossa</title>
+    <style>
+        /* --- RESET E BASE --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #1c1e21; }
+        a { text-decoration: none; color: #007bff; transition: 0.2s; }
+        a:hover { text-decoration: underline; color: #0056b3; }
+        
+        .container { max-width: 1280px; margin: 0 auto; background: #fff; padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-radius: 12px; }
+
+        /* --- CABEÇALHO --- */
+        .nav-topo { margin-bottom: 20px; font-size: 0.9rem; font-weight: 600; }
+        header { text-align: center; margin-bottom: 40px; border-bottom: 1px solid #e4e6eb; padding-bottom: 20px; }
+        h1 { margin: 0; color: #1c1e21; font-size: 2.2rem; letter-spacing: -0.5px; }
+        .sub-titulo { color: #65676b; font-size: 1rem; margin-top: 5px; }
+        .ano-badge { background-color: #1c1e21; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 0.6em; vertical-align: middle; position: relative; top: -4px; }
+
+        /* --- FASES --- */
+        section.fase-wrapper { margin-bottom: 60px; }
+        h2.fase-titulo { background: #f7f8fa; padding: 15px 20px; border-radius: 8px; font-size: 1.5rem; color: #1c1e21; border-left: 6px solid #1877f2; margin-bottom: 25px; }
+
+        /* --- GRUPOS --- */
+        .grupo-container { margin-bottom: 40px; border: 1px solid #e4e6eb; border-radius: 10px; overflow: hidden; }
+        .grupo-header { background: #333; color: #fff; padding: 10px 20px; font-size: 1.1rem; font-weight: bold; }
+        .grupo-body { padding: 20px; overflow-x: auto; }
+
+        /* --- TABELA DE CLASSIFICAÇÃO --- */
+        table.tabela-classificacao { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 900px; }
+        table.tabela-classificacao th, table.tabela-classificacao td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #e4e6eb; }
+        table.tabela-classificacao th { background-color: #f0f2f5; color: #65676b; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; }
+        
+        /* Colunas Específicas */
+        .col-pos { font-weight: bold; font-size: 1rem; width: 50px; position: relative; }
+        .col-time { text-align: left !important; font-weight: 600; min-width: 180px; color: #050505; }
+        .col-pts { background-color: #e7f3ff; font-weight: bold; color: #1877f2; font-size: 1.05rem; }
+        .col-destaque { font-weight: bold; }
+        .col-proj { background-color: #fffbf2; color: #b08d55; font-style: italic; border-left: 2px solid #fceccf; }
+        .col-seq { font-weight: bold; font-size: 0.85rem; }
+
+        /* Variação de Posição */
+        .var-pos { font-size: 0.7rem; display: block; margin-top: 2px; }
+        .var-up { color: #2e7d32; } 
+        .var-down { color: #c62828; } 
+        .var-eq { color: #b0b3b8; }
+
+        /* Histórico (Bolinhas) */
+        .hist-flex { display: flex; gap: 2px; justify-content: center; }
+        .bolinha { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; line-height: 18px; font-weight: bold; text-align: center; }
+        .b-V { background-color: #2e7d32; } /* Verde */
+        .b-E { background-color: #aab; }    /* Cinza/Azulado */
+        .b-D { background-color: #c62828; } /* Vermelho */
+
+        /* --- JOGOS (GRID) --- */
+        .jogos-wrapper { margin-top: 25px; border-top: 2px dashed #e4e6eb; padding-top: 20px; }
+        .jogos-titulo { font-size: 1rem; color: #65676b; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; }
+        .grid-jogos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        
+        .card-jogo { border: 1px solid #e4e6eb; border-radius: 8px; padding: 12px; background: #fff; display: flex; flex-direction: column; align-items: center; }
+        .info-jogo { font-size: 0.75rem; color: #65676b; margin-bottom: 8px; }
+        .placar-box { display: flex; align-items: center; width: 100%; justify-content: space-between; font-weight: 600; font-size: 0.95rem; }
+        .time-nome { flex: 1; text-align: center; }
+        .placar-badge { background: #f0f2f5; padding: 4px 10px; border-radius: 6px; margin: 0 10px; font-size: 1.1rem; font-weight: bold; color: #1c1e21; white-space: nowrap; }
+
+        /* --- TABELA CRUZADA --- */
+        .cruzada-wrapper { margin-top: 40px; overflow-x: auto; border: 1px solid #e4e6eb; border-radius: 10px; padding: 20px; }
+        table.tabela-cruzada { border-collapse: collapse; font-size: 0.8rem; margin: 0 auto; }
+        table.tabela-cruzada th, table.tabela-cruzada td { border: 1px solid #ddd; padding: 6px; text-align: center; min-width: 35px; }
+        table.tabela-cruzada th { background: #f0f2f5; font-weight: bold; color: #555; }
+        .tc-fixo { text-align: left; font-weight: bold; background: #fafafa; position: sticky; left: 0; }
+        .tc-diag { background-color: #e4e6eb; }
+        .tc-placar { 
+            background-color: #e8f5e9; /* Verde muito suave */
+            font-weight: 800 !important; /* NEGRITO FORÇADO */
+            color: #1b5e20;
+        }
+		.tc-data { 
+            color: #495057; 
+            font-style: italic; 
+            font-size: 0.75rem;
+        }
+		.tc-adef { 
+					color: #adb5bd; 
+					font-style: italic; 
+					font-size: 0.75rem;
+				}
+        /* --- MATA-MATA --- */
+        .mm-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .mm-chave { background: #fff; border: 1px solid #e4e6eb; border-radius: 8px; width: 100%; max-width: 350px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .mm-header { background: #f0f2f5; padding: 10px; font-weight: bold; text-align: center; border-bottom: 1px solid #e4e6eb; color: #444; }
+        .mm-jogo { padding: 12px; border-bottom: 1px dashed #e4e6eb; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        .mm-jogo:last-child { border-bottom: none; }
+        .mm-placar { background: #1877f2; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.9em; margin: 0 8px; }
+        .mm-vs { color: #999; font-size: 0.8em; margin: 0 5px; }
+
+        /* --- CORES DINÂMICAS DAS ZONAS --- */
+        {% for fase in camp.fases %}
+            {% for zona in fase.zonas_css %}
+            .zona-{{ zona.slug }} { border-left: 5px solid {{ zona.cor }}; }
+            {% endfor %}
+        {% endfor %}
+
+        /* Rodapé */
+        footer { margin-top: 60px; text-align: center; color: #b0b3b8; font-size: 0.8rem; border-top: 1px solid #e4e6eb; padding-top: 20px; }
+		
+		/* NOVO: Carrrossel de rodadas */
+		.carousel-container {
+			background: #fff;
+			border: 1px solid #e0e0e0;
+			border-radius: 8px;
+			overflow: hidden;
+			margin-bottom: 20px;
+			box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+		}
+
+		.carousel-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			background-color: #f8f9fa;
+			padding: 10px 15px;
+			border-bottom: 1px solid #eee;
+		}
+
+		.carousel-title {
+			font-weight: bold;
+			color: #333;
+			font-size: 1rem;
+			text-transform: uppercase;
+		}
+
+		.carousel-btn {
+			background: none;
+			border: none;
+			color: #007bff;
+			font-size: 1.2rem;
+			cursor: pointer;
+			padding: 0 10px;
+			transition: color 0.2s;
+			user-select: none;
+		}
+		.carousel-btn:hover { color: #0056b3; }
+		.carousel-btn:disabled { color: #ccc; cursor: default; }
+
+		.rodada-slide {
+			display: none; /* Esconde por padrão */
+			animation: fadeIn 0.3s ease-in-out;
+		}
+
+		.rodada-slide.active {
+			display: block; /* Mostra apenas a ativa */
+		}
+
+		.lista-jogos {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.item-jogo {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 12px 15px;
+			border-bottom: 1px solid #f0f0f0;
+			font-size: 0.9rem;
+		}
+		.item-jogo:last-child { border-bottom: none; }
+
+		.info-data {
+			font-size: 0.75rem;
+			color: #888;
+			width: 45px;
+		}
+
+		.placar-box {
+			font-weight: bold;
+			background: #f1f3f5;
+			padding: 4px 8px;
+			border-radius: 4px;
+			min-width: 50px;
+			text-align: center;
+		}
+
+		.placar-central {
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 6px;
+            min-width: 60px; /* Aumentado para dar respiro */
+            text-align: center;
+            font-size: 1rem;
+            border: 1px solid #e9ecef;
+            margin: 0 15px; /* ESPAÇAMENTO LATERAL IMPORTANTE */
+            white-space: nowrap;
+        }
+
+		.time-nome { 
+            width: 35%; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            font-weight: 600; /* Nome do time um pouco mais forte */
+        }
+		.time-mandante { text-align: right; }
+		.time-visitante { text-align: left; }
+
+		@keyframes fadeIn {
+			from { opacity: 0.5; }
+			to { opacity: 1; }
+		}
+		/* Variação de Posição (Setas) */
+		.variacao { 
+			display: inline-block;
+			font-size: 0.8em;
+			font-weight: bold;
+			margin-left: 3px;
+			vertical-align: middle;
+		}
+		.variacao.subiu { 
+			color: #28a745; /* Verde */
+		}
+		.variacao.desceu { 
+			color: #dc3545; /* Vermelho */
+		}
+		.variacao.neutro { 
+			color: #adb5bd; /* Cinza */
+		}
+
+		/* Legenda das Zonas */
+		.legenda-container {
+			margin-top: 25px;
+			padding: 15px;
+			background-color: #f8f8f8;
+			border-radius: 6px;
+			border: 1px solid #eee;
+		}
+		.legenda-container h4 {
+			margin-top: 0;
+			margin-bottom: 10px;
+			font-size: 1.1em;
+			color: #333;
+		}
+		.legenda-grid {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 15px;
+		}
+		.legenda-item {
+			display: flex;
+			align-items: center;
+			font-size: 0.9rem;
+			color: #444;
+		}
+		.dot-zona {
+			width: 12px;
+			height: 12px;
+			border-radius: 50%;
+			margin-right: 6px;
+			display: inline-block;
+			border: 1px solid rgba(0,0,0,0.1);
+		}
+		.campeao-emoji {
+			font-size: 1.2em;
+			margin-left: 5px;
+			vertical-align: middle;
+			animation: pulse 2s infinite;
+		}
+		.garantia-selo {
+			font-weight: 800;
+			font-size: 0.95em;
+			margin-left: 5px;
+			vertical-align: middle;
+		}
+		.legenda-simbolo {
+			font-weight: 800;
+			min-width: 18px;
+			display: inline-block;
+			text-align: center;
+		}
+		@keyframes pulse {
+			0% { transform: scale(1); }
+			50% { transform: scale(1.15); }
+			100% { transform: scale(1); }
+		}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-topo">
+            <a href="{{ rel_path_root }}index.html">← Voltar ao Índice</a>
+        </div>
+
+        <header>
+            <h1>{{ camp.nome }} <span class="ano-badge">{{ camp.ano }}</span></h1>
+            <div class="sub-titulo">{{ camp.nomecurto }}</div>
+        </header>
+
+        {% for fase in camp.fases %}
+        <section class="fase-wrapper">
+            <h2 class="fase-titulo">{{ fase.nome }}</h2>
+
+            {% if fase.grupos %}
+                {% for grupo in fase.grupos %}
+                <div class="grupo-container">
+                    <div class="grupo-header">{{ grupo.nome }}</div>
+                    
+                    <div class="grupo-body">
+                        {# Tabela interativa: Tabela / Turno / Returno / Ultimos 10 + simulador #}
+                        <div class="bn-mount"
+                             data-bn-classif
+                             data-bn-fase="{{ fase.idfase }}"
+                             data-bn-grupo="{{ grupo.nome }}"></div>
+						{# Legenda das Faixas de Classificação #}
+						{% if fase.zonas_legenda or fase.legenda_status %}
+						<div class="legenda-container">
+							<h4>Legenda das Zonas</h4>
+							<div class="legenda-grid">
+								{% for zona in fase.zonas_legenda %}
+								<div class="legenda-item">
+									<span class="dot-zona" style="background-color: {{ zona.cor }};"></span>
+									{{ zona.nome_zona }}
+								</div>
+								{% endfor %}
+								{% for item in fase.legenda_status %}
+								<div class="legenda-item">
+									<span class="legenda-simbolo" {% if item.cor %}style="color: {{ item.cor }};"{% endif %}>{{ item.simbolo }}</span>
+									{{ item.rotulo }}
+								</div>
+								{% endfor %}
+							</div>
+						</div>
+						{% endif %}
+						{# Fim Legenda #}
+						<div class="carousel-container" id="carousel-{{ fase.idfase }}-{{ loop.index }}">
+							
+							<div class="carousel-header">
+								<button class="carousel-btn" onclick="mudarRodada('{{ fase.idfase }}-{{ loop.index }}', -1)">&#10094;</button>
+								<span class="carousel-title" id="titulo-{{ fase.idfase }}-{{ loop.index }}">Rodada --</span>
+								<button class="carousel-btn" onclick="mudarRodada('{{ fase.idfase }}-{{ loop.index }}', 1)">&#10095;</button>
+							</div>
+
+							<div class="carousel-content">
+								{% for rodada_num, lista_jogos in grupo.jogos|groupby('rodada') %}
+								<div class="rodada-slide" data-rodada="{{ rodada_num }}">
+									<ul class="lista-jogos">
+										{% for jogo in lista_jogos %}
+										<li class="item-jogo" data-bn-jogo="{{ jogo.idjogo }}" data-bn-fase="{{ fase.idfase }}">
+											<div class="info-data">
+												{{ jogo.data_hora }}
+											</div>
+											
+											<div class="time-nome time-mandante" title="{{ jogo.mandante }}">{{ jogo.mandante }} </div>
+											
+											<div class="placar-central">
+												{% if jogo.jogorealizado %}
+													 {{ jogo.gols_m|int }}<span style="color:#ccc"> x </span>{{ jogo.gols_v|int }} 
+												{% else %}
+													<span class="bn-score-slot" data-bn-slot="{{ jogo.idjogo }}"><span class="bn-sim-hint">a definir</span></span>
+												{% endif %}
+											</div>
+											<div class="time-nome time-visitante" title="{{ jogo.visitante }}"> {{ jogo.visitante }}</div>
+										</li>
+										{% endfor %}
+									</ul>
+								</div>
+								{% endfor %}
+							</div>
+						</div>
+
+                    </div> </div> {% endfor %}
+            {% endif %}
+
+
+            {% if fase.cruzada %}
+            <div class="cruzada-wrapper">
+                <h3 style="margin-top:0; color:#444;">Confrontos Diretos (Mandante x Visitante)</h3>
+                <table class="tabela-cruzada">
+                    <thead>
+                        <tr>
+                            <th>Casa \ Fora</th>
+                            {% for t in fase.cruzada.times %}
+                            <th>{{ t[:3]|upper }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mandante in fase.cruzada.times %}
+                        <tr>
+                            <td class="tc-fixo">{{ mandante }}</td>
+                            {% for visitante in fase.cruzada.times %}
+                                {% if mandante == visitante %}
+                                    <td class="tc-diag"></td>
+                                {% else %}
+                                    {% set celula = fase.cruzada.dados[mandante][visitante] %}
+                                    <td class="{{ celula.class }}">{{ celula.texto }}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+
+            {% if fase.tipo == 'mata_mata' %}
+            <div class="bn-mount" data-bn-bracket data-bn-fase="{{ fase.idfase }}"></div>
+            {% endif %}
+
+
+            {% if fase.probabilidades %}
+            <div style="margin-top: 50px; background:#f8f9fa; padding:20px; border-radius:8px;">
+                <h3 style="text-align:center; margin-top:0;">Projeções da Inteligência Artificial</h3>
+                <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center;">
+                    {% for nome_faixa, lista in fase.probabilidades.items() %}
+                    <div style="flex:1; min-width:250px; max-width:400px; background:#fff; border:1px solid #ddd; padding:15px; border-radius:6px;">
+                        <h4 style="margin:0 0 10px 0; color:#1877f2; border-bottom:2px solid #eee; padding-bottom:5px;">{{ nome_faixa }}</h4>
+                        <ul style="list-style:none; padding:0; margin:0; font-size:0.9rem;">
+                            {% for p in lista %} <li style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed #f0f0f0;">
+                                <span>{{ p.apelido }}</span>
+                                {% set pct = p.probabilidade * 100 %}
+                                <strong>{% if pct > 0 and pct < 0.1 %}{{ "%.3f"|format(pct) }}%{% else %}{{ pct|round(1) }}%{% endif %}</strong>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </section>
+        {% endfor %}
+        
+        <footer>
+            Gerado automaticamente pelo Bola Nossa em {{ data_geracao }}
+        </footer>
+    </div>
+	<script>
+		function initCarousels() {
+			// Encontra todos os carrosséis na página
+			const carousels = document.querySelectorAll('.carousel-container');
+
+			carousels.forEach(container => {
+				const slides = container.querySelectorAll('.rodada-slide');
+				if (slides.length === 0) return;
+
+				// Tenta encontrar a rodada "atual" (baseada em alguma classe ou lógica)
+				// Aqui vamos usar uma lógica simples: A última rodada que tem jogos realizados,
+				// ou a primeira rodada se nada começou.
+				
+				let activeIndex = 0;
+				
+				// Lógica inteligente: Procura a primeira rodada que NÃO tem todos os jogos realizados (próxima rodada)
+				// Se não tivermos essa info fácil no DOM, vamos pelo index mesmo.
+				// Mas como você quer visualização "melhor", vamos definir a última como padrão se não houver lógica de 'current'.
+				
+				// Vamos inicializar mostrando a ÚLTIMA rodada disponível (geralmente a atual ou a recém terminada)
+				// Se quiser a primeira, mude para activeIndex = 0;
+				activeIndex = slides.length - 1; 
+
+				// Marca o slide inicial
+				mostrarSlide(container, activeIndex);
+			});
+		}
+
+		function mostrarSlide(container, index) {
+			const slides = container.querySelectorAll('.rodada-slide');
+			const titulo = container.querySelector('.carousel-title');
+			
+			// Loop infinito (se passar do último, volta pro primeiro)
+			if (index >= slides.length) index = 0;
+			if (index < 0) index = slides.length - 1;
+
+			// Esconde todos
+			slides.forEach(s => s.classList.remove('active'));
+			
+			// Mostra o atual
+			const currentSlide = slides[index];
+			currentSlide.classList.add('active');
+			
+			// Atualiza o título
+			const numRodada = currentSlide.getAttribute('data-rodada');
+			titulo.innerText = "Rodada " + numRodada;
+			
+			// Salva o índice atual no dataset do container para persistência durante a navegação
+			container.dataset.currentIndex = index;
+		}
+
+		function mudarRodada(idSuffix, direction) {
+			const container = document.getElementById('carousel-' + idSuffix);
+			if (!container) return;
+			
+			let currentIndex = parseInt(container.dataset.currentIndex || 0);
+			mostrarSlide(container, currentIndex + direction);
+		}
+
+		// Inicializa ao carregar
+		document.addEventListener('DOMContentLoaded', initCarousels);
+	</script>
+	<script>window.BN_DATA = {{ camp.simulador|safe }};</script>
+	<script src="{{ rel_path_root }}assets/web_app.js?v=2"></script>
+</body>
+</html>
