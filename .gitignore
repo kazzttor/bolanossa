@@ -59,3 +59,5 @@ site/
 
 # Local agent settings
 .claude/
+
+dist/
