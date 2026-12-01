@@ -305,7 +305,7 @@ class BolaNossaGUI:
                 self.progress.start()
                 self.log(f"Iniciando atualização de {nomecurto} {ano}")
                 
-                cmd = ['python', 'bolanossa2.py', '--update', '-c', nomecurto, '-t', str(ano)]
+                cmd = [sys.executable, '-m', 'bolanossa', '--update', '-c', nomecurto, '-t', str(ano)]
                 if fase_cod:
                     cmd.extend(['-f', fase_cod])
                 if completo:
@@ -488,7 +488,7 @@ class BolaNossaGUI:
                 self.ie_progress.start()
                 self.log(f"Exportando jogos de {campeonato} {ano}")
                 
-                cmd = ['python', 'modolote.py', '--gerar-lote', '-c', campeonato, '-t', str(ano)]
+                cmd = [sys.executable, '-m', 'bolanossa.modolote', '--gerar-lote', '-c', campeonato, '-t', str(ano)]
                 if arquivo:
                     cmd.extend(['-f', arquivo])
                 
@@ -565,7 +565,7 @@ class BolaNossaGUI:
                 self.ie_progress.start()
                 self.log(f"Importando arquivo: {arquivo}")
                 
-                cmd = ['python', 'modolote.py', '--carregar-lote', '-f', arquivo]
+                cmd = [sys.executable, '-m', 'bolanossa.modolote', '--carregar-lote', '-f', arquivo]
                 if campeonato:
                     cmd.extend(['-c', campeonato])
                 if ano:
@@ -668,7 +668,7 @@ Jogos: {num_jogos}
                 self.admin_progress.start()
                 self.log("Atualizando schema do banco de dados")
                 
-                cmd = ['python', 'bolanossa2.py', '--update-db']
+                cmd = [sys.executable, '-m', 'bolanossa', '--update-db']
                 
                 process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                           text=True, encoding='utf-8', errors='replace')
@@ -703,7 +703,7 @@ Jogos: {num_jogos}
                 self.admin_progress.start()
                 self.log("Removendo equipes órfãs")
                 
-                cmd = ['python', 'bolanossa2.py', '--cleanup-equipes']
+                cmd = [sys.executable, '-m', 'bolanossa', '--cleanup-equipes']
                 
                 process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                           text=True, encoding='utf-8', errors='replace')
@@ -737,7 +737,7 @@ Jogos: {num_jogos}
                 self.admin_progress.start()
                 self.log("Arquivando temporadas antigas")
                 
-                cmd = ['python', 'bolanossa2.py', '--auto-archive']
+                cmd = [sys.executable, '-m', 'bolanossa', '--auto-archive']
                 
                 process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                           text=True, encoding='utf-8', errors='replace')

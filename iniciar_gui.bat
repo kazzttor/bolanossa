@@ -1,3 +1,3 @@
-@echo off
-python gui_admin.py
-pause
+@echo off
+python -m bolanossa.gui_admin
+pause
