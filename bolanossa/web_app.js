@@ -1,8 +1,8 @@
 /*!
- * Bola Nossa - camada interativa (v1.0.0)
+ * Bola Nossa - camada interativa (v1.1.0)
  *
  * Fornece, sem dependencias:
- *  - Tabelas de classificacao com visoes: Tabela, Turno, Returno, Ultimos 10 jogos
+ *  - Tabelas de classificacao com visoes: Tabela, Turno, Returno, Ultimos 10 jogos (quando aplicavel)
  *  - Simulador de resultados para fases de pontos corridos / grupos
  *  - Chaveamento com agregado e simulador para fases eliminatórias
  *  - Placeholders para fases eliminatórias ainda nao realizadas
@@ -180,8 +180,11 @@
     var rodadas = intOrNull(fase.rodadas) || 0;
     var half = rodadas > 1 ? Math.ceil(rodadas / 2) : 0;
     var played = games.filter(hasScore);
+    var pending = games.filter(function (j) { return !hasScore(j); });
     var maxRound = played.reduce(function (m, j) { return Math.max(m, intOrNull(j.rodada) || 0); }, 0);
     var returnoStarted = half > 0 && maxRound > half;
+    var hasPending = pending.length > 0;
+    var showUltimos10 = rodadas > 10 && maxRound > 10;
     var rodadasView = rodadas;
 
     if (view === 'turno') {
@@ -250,7 +253,7 @@
       t.zona = zoneFor(fase, t.pos);
     });
 
-    return { rows: rows, returnoStarted: returnoStarted, half: half, maxRound: maxRound, view: view };
+    return { rows: rows, returnoStarted: returnoStarted, half: half, maxRound: maxRound, view: view, hasPending: hasPending, showUltimos10: showUltimos10 };
   }
 
   function formHtml(hist) {
@@ -302,16 +305,20 @@
     }
     var h = '<div class="bn-controls">';
     h += b('geral', 'Tabela');
-    h += b('ultimos10', 'Ultimos 10 jogos');
+    if (data.showUltimos10) {
+      h += b('ultimos10', 'Ultimos 10 jogos');
+    }
     if (data.returnoStarted) {
       h += b('turno', 'Turno');
       h += b('returno', 'Returno');
     }
-    h += '<label class="bn-toggle"><input type="checkbox" data-bn-toggle="' + fase.idx + '"' +
-      (simOn[key] ? ' checked' : '') + '> Simulador</label>';
-    h += '<button type="button" class="bn-reset" data-bn-reset="' + fase.idx + '">Limpar simulacao</button>';
+    if (data.hasPending) {
+      h += '<label class="bn-toggle"><input type="checkbox" data-bn-toggle="' + fase.idx + '"' +
+        (simOn[key] ? ' checked' : '') + '> Simulador</label>';
+      h += '<button type="button" class="bn-reset" data-bn-reset="' + fase.idx + '">Limpar simulacao</button>';
+    }
     h += '</div>';
-    if (simOn[key]) {
+    if (simOn[key] && data.hasPending) {
       h += '<div class="bn-sim-note">Preencha os placares dos jogos ainda nao realizados. A classificacao e recalculada automaticamente.</div>';
     }
     if (v !== 'geral') {
@@ -341,6 +348,14 @@
       var data = computeTable(fase, grupo);
       if ((data.view === 'turno' || data.view === 'returno') && !data.returnoStarted) {
         views[key] = 'geral';
+        data = computeTable(fase, grupo);
+      }
+      if (data.view === 'ultimos10' && !data.showUltimos10) {
+        views[key] = 'geral';
+        data = computeTable(fase, grupo);
+      }
+      if (!data.hasPending && simOn[key]) {
+        simOn[key] = false;
         data = computeTable(fase, grupo);
       }
       var html = '';
@@ -484,13 +499,17 @@
       var ov = overrides[j.id] || {};
       var mm = (ov.m !== undefined && ov.m !== null) ? ov.m : '';
       var vv = (ov.v !== undefined && ov.v !== null) ? ov.v : '';
-      scoreHtml = '<span class="bn-mm-score bn-slot' + (simOn[String(fase.idx)] ? ' bn-sim-on' : '') + '">' +
-        '<input type="number" min="0" max="99" inputmode="numeric" class="bn-sim-input" data-game="' + esc(j.id) +
-        '" data-fase="' + fase.idx + '" data-side="m" value="' + esc(mm) + '" aria-label="Gols do mandante">' +
-        '<span class="bn-sim-sep">x</span>' +
-        '<input type="number" min="0" max="99" inputmode="numeric" class="bn-sim-input" data-game="' + esc(j.id) +
-        '" data-fase="' + fase.idx + '" data-side="v" value="' + esc(vv) + '" aria-label="Gols do visitante">' +
-        '</span>';
+      if (simOn[String(fase.idx)]) {
+        scoreHtml = '<span class="bn-mm-score bn-slot bn-sim-on">' +
+          '<input type="number" min="0" max="99" inputmode="numeric" class="bn-sim-input" data-game="' + esc(j.id) +
+          '" data-fase="' + fase.idx + '" data-side="m" value="' + esc(mm) + '" aria-label="Gols do mandante">' +
+          '<span class="bn-sim-sep">x</span>' +
+          '<input type="number" min="0" max="99" inputmode="numeric" class="bn-sim-input" data-game="' + esc(j.id) +
+          '" data-fase="' + fase.idx + '" data-side="v" value="' + esc(vv) + '" aria-label="Gols do visitante">' +
+          '</span>';
+      } else {
+        scoreHtml = '<span class="bn-mm-score">-</span>';
+      }
     }
     return '<div class="bn-mm-team bn-mandante" data-team="' + esc(mid) + '">' + esc(mName) + '</div>' +
       scoreHtml +
@@ -566,12 +585,21 @@
         mount.innerHTML = '<div class="bn-empty">Confrontos ainda nao definidos pelo organizador.</div>';
         return;
       }
-      var h = '<div class="bn-controls">' +
-        '<label class="bn-toggle"><input type="checkbox" data-bn-toggle="' + fase.idx + '"' +
-        (simOn[String(fase.idx)] ? ' checked' : '') + '> Simulador</label>' +
-        '<button type="button" class="bn-reset" data-bn-reset="' + fase.idx + '">Limpar simulacao</button>' +
-        '</div>';
-      if (simOn[String(fase.idx)]) {
+      var hasPending = false;
+      chaves.forEach(function (chave) {
+        legsFor(fase, chave).forEach(function (j) { if (!hasScore(j)) hasPending = true; });
+      });
+      var key = String(fase.idx);
+      if (!hasPending && simOn[key]) simOn[key] = false;
+      var h = '';
+      if (hasPending) {
+        h += '<div class="bn-controls">' +
+          '<label class="bn-toggle"><input type="checkbox" data-bn-toggle="' + fase.idx + '"' +
+          (simOn[key] ? ' checked' : '') + '> Simulador</label>' +
+          '<button type="button" class="bn-reset" data-bn-reset="' + fase.idx + '">Limpar simulacao</button>' +
+          '</div>';
+      }
+      if (hasPending && simOn[String(fase.idx)]) {
         h += '<div class="bn-sim-note">Preencha os placares dos jogos pendentes. O agregado e o vencedor sao recalculados.</div>';
       }
       h += '<div class="bn-mm-grid">';

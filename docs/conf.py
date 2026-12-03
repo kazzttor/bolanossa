@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.abspath('..'))
 project = 'Bola Nossa'
 copyright = f'{datetime.now().year}, André Arruda'
 author = 'André Arruda'
-release = '7.5.0'
+release = '7.5.1'
 
 extensions = [
     'sphinx.ext.autodoc',

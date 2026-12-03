@@ -1,6 +1,6 @@
 """Bola Nossa - scraper, enrichment, and publishing for football championships."""
 
-__version__ = "7.5.0"
+__version__ = "7.5.1"
 __author__ = "André Arruda"
 __email__ = "kazzttor@gmail.com"
 
